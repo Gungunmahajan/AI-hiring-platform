@@ -1,0 +1,9 @@
+[project]
+name = "interview-service"
+version = "0.1.0"
+description = "AI interview backend: LiveKit rooms and access tokens (phase 1)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a reachable LiveKit server (set LIVEKIT_INTEGRATION=1)"]

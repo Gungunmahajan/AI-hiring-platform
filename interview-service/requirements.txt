@@ -1,0 +1,11 @@
+# Runtime dependencies of the interview service (Python 3.11+).
+fastapi>=0.115            # HTTP API framework
+uvicorn[standard]>=0.32   # ASGI server
+pydantic-settings>=2.6    # typed settings from environment / .env
+email-validator>=2.2      # EmailStr validation for bookings
+livekit-api>=2.0          # official LiveKit server SDK: access tokens + RoomService
+sqlalchemy>=2.0.36        # ORM
+alembic>=1.14             # database migrations
+psycopg[binary]>=3.2      # PostgreSQL driver
+celery[redis]>=5.4        # background jobs (reminders, email retries) with Redis as the broker
+tzdata>=2024.1            # IANA time zones for zoneinfo (Windows has none built in)
