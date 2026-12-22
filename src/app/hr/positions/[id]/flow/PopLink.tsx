@@ -11,11 +11,14 @@ export function PopLink({ href, title, only, tabs, className, style, children }:
   const router = useRouter();
   const frame = useRef<HTMLIFrameElement>(null);
   const close = () => { setOpen(false); router.refresh(); }; // whatever was saved in the popup shows on the flow straight away
+  // After a save: Settings goes straight on to the Questions tab (the popup stays open); the last tab closes the popup.
+  const afterSave = () => { router.refresh(); if (tabs && ti < tabs.length - 1) setTi(ti + 1); else setOpen(false); };
   useEffect(() => { // saving sends the page back to the flow by an in-page jump, which fires no load event: so look for it
     if (!open) return;
-    const t = setInterval(() => { try { if (/\/flow\/?$/.test(frame.current?.contentWindow?.location.pathname ?? "")) { setOpen(false); router.refresh(); } } catch { /* other site */ } }, 500);
+    const t = setInterval(() => { try { if (/\/flow\/?$/.test(frame.current?.contentWindow?.location.pathname ?? "")) afterSave(); } catch { /* other site */ } }, 500);
     return () => clearInterval(t);
-  }, [open, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, router, ti]);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -26,7 +29,7 @@ export function PopLink({ href, title, only, tabs, className, style, children }:
     try {
       const w = e.currentTarget.contentWindow, d = e.currentTarget.contentDocument;
       if (!w || !d) return;
-      if (/\/flow\/?$/.test(w.location.pathname)) { close(); return; } // saved: the page sent us back to the flow
+      if (/\/flow\/?$/.test(w.location.pathname)) { afterSave(); return; } // saved: the page sent us back to the flow
       const st = d.createElement("style");
       st.textContent = "body>header,header.sticky,nav[aria-label='Job setup steps']{display:none!important}main{padding-top:16px!important}main>a:first-child{display:none!important}";
       if (curOnly === "apply" && /\/process\/?$/.test(w.location.pathname)) { // resume screening plus the one field that says when the Round 1 invite goes out
