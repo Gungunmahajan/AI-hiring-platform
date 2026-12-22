@@ -6,7 +6,7 @@ import { suggestBriefFor, suggestSurveyFor } from "../../actions";
 const field = "w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
 
 /** Survey form round: the AI writes objective questions (4 options, right answer marked) and written questions (with the possible answer). HR edits them below. */
-export function SurveyWriter({ id, roundName, round = "technical", level = "medium", have, onWrite, settingsHref }: { id: string; roundName: string; round?: "technical" | "hr"; level?: "easy" | "medium" | "hard"; have: boolean; onWrite: (blocks: QBlock[]) => void; settingsHref?: string }) {
+export function SurveyWriter({ id, roundName, round = "single", level = "medium", have, onWrite, settingsHref }: { id: string; roundName: string; round?: "technical" | "hr" | "single"; level?: "easy" | "medium" | "hard"; have: boolean; onWrite: (blocks: QBlock[]) => void; settingsHref?: string }) {
   const [obj, setObj] = useState(8);
   const [wr, setWr] = useState(4);
   const [brief, setBrief] = useState("");
@@ -16,7 +16,7 @@ export function SurveyWriter({ id, roundName, round = "technical", level = "medi
   const tried = useRef(false);
   const writeBrief = () => {
     setBBusy(true);
-    suggestBriefFor(id, round).then((r) => { if (r.ok && r.brief) setBrief(r.brief.slice(0, 800)); }).catch(() => {}).finally(() => setBBusy(false));
+    suggestBriefFor(id, round === "hr" ? "hr" : "technical").then((r) => { if (r.ok && r.brief) setBrief(r.brief.slice(0, 800)); }).catch(() => {}).finally(() => setBBusy(false));
   };
   useEffect(() => { // the AI writes what to test from the JD, so HR does not start from a blank box
     if (tried.current) return;
@@ -31,7 +31,7 @@ export function SurveyWriter({ id, roundName, round = "technical", level = "medi
     if (total < 1) return setMsg("Choose at least one question.");
     if (total > 15) return setMsg("A survey form can have up to 15 questions.");
     start(async () => {
-      const r = await suggestSurveyFor(id, obj, wr, `${roundName ? `This is the "${roundName}" round. ` : ""}${brief}`.trim(), level);
+      const r = await suggestSurveyFor(id, obj, wr, `${roundName ? `This is the "${roundName}" round. ` : ""}${brief}`.trim(), level, round);
       if (!r.ok) return setMsg(r.error);
       if (!r.blocks.length) return setMsg("The AI wrote no questions. Try describing the round a little more.");
       onWrite(r.blocks);
@@ -43,7 +43,7 @@ export function SurveyWriter({ id, roundName, round = "technical", level = "medi
         <h3 className="text-sm font-bold uppercase tracking-wide text-ink/60">Write the survey form with AI</h3>
         <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">Interview type: Survey form{settingsHref ? <> · <a href={settingsHref} className="underline">change in round settings</a></> : null}</span>
       </div>
-      <p className="mt-1 text-sm text-ink/55">Objective and written questions are mixed in one list, at the level set in Question settings (<b className="capitalize">{level}</b>). Objective questions have 4 options with the right answer marked. Written questions come with a possible answer for the AI to mark against. You can edit everything below.</p>
+      <p className="mt-1 text-sm text-ink/55">Every part of the round gets both objective and written questions, mixed, at the level set in Question settings (<b className="capitalize">{level}</b>). Objective questions have 4 options with the right answer marked. Written questions come with a possible answer for the AI to mark against. You can edit everything below.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="block"><span className="text-[11px] font-semibold uppercase tracking-wide text-ink/45">Objective questions</span>
           <input inputMode="numeric" value={obj} onChange={(e) => setObj(clamp(e.target.value))} className={`${field} mt-1`} /></label>

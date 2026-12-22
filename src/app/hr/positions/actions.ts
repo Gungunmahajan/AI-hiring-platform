@@ -242,13 +242,13 @@ export async function suggestBlocksFor(id: string, plan?: Plan, brief?: string, 
 }
 
 /** Survey form round: objective (options + answer key) and written questions. */
-export async function suggestSurveyFor(id: string, objective: number, written: number, brief?: string, level?: "easy" | "medium" | "hard"): Promise<{ ok: true; blocks: QBlock[] } | { ok: false; error: string }> {
+export async function suggestSurveyFor(id: string, objective: number, written: number, brief?: string, level?: "easy" | "medium" | "hard", round?: "technical" | "hr" | "single"): Promise<{ ok: true; blocks: QBlock[] } | { ok: false; error: string }> {
   const o = await ownPosition(id);
   if (!o.ok) return { ok: false, error: o.error };
   const ob = Math.max(0, Math.min(15, Math.round(Number(objective) || 0)));
   const wr = Math.max(0, Math.min(15 - ob, Math.round(Number(written) || 0)));
   if (ob + wr < 1) return { ok: false, error: "Choose at least one question." };
-  return { ok: true, blocks: await suggestSurveyBlocks(o.p, ob, wr, brief, level) };
+  return { ok: true, blocks: await suggestSurveyBlocks(o.p, ob, wr, brief, level, round) };
 }
 
 /** Question type names the AI suggests for this job (HR clicks one to add it). */

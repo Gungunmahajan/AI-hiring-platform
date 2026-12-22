@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -8,7 +9,15 @@ import { HrNav } from "../../../HrNav";
 
 export const metadata: Metadata = { title: `Resume — ${BRAND}` };
 
-export default async function ResumePage({ params }: PageProps<"/hr/applicants/[id]/resume">) {
+export default function ResumePage({ params }: PageProps<"/hr/applicants/[id]/resume">) {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-[#f6f7fb]" />}>
+      <Resume params={params} />
+    </Suspense>
+  );
+}
+
+async function Resume({ params }: { params: PageProps<"/hr/applicants/[id]/resume">["params"] }) {
   await connection();
   const { id } = await params;
   if (!/^[0-9a-f]{32}$/.test(id)) notFound();

@@ -523,14 +523,7 @@ export function BlocksEditor({ id, initial, defaultMin, defaultSeconds, defaultW
 
       {!isExtra && modes[roundKey] === "form" && (
         <div className={hasBlocks ? "order-2" : ""}>
-          <SurveyWriter key={roundKey} id={id} round={roundKey} level={level} roundName={rname[roundKey]} have={blocks.some((b) => !b.x && b.round === roundKey && b.questions.length > 0)} settingsHref={`/hr/positions/${id}/process`} onWrite={(fresh) => {
-            // one mixed list (objective and written together) in the round's own group, so it shows under "Technical questions" / "HR screening"
-            const o = fresh.flatMap((b) => b.questions.filter((q) => q.type === "mcq")), w = fresh.flatMap((b) => b.questions.filter((q) => q.type !== "mcq"));
-            const mixed: QItem[] = [];
-            for (let i = 0; i < Math.max(o.length, w.length); i++) { if (o[i]) mixed.push(o[i]); if (w[i]) mixed.push(w[i]); }
-            const nb: EBlock = { id: uid(), name: roundKey === "hr" ? "HR screening" : "Technical questions", round: roundKey, col: roundKey === "hr" ? "hr" : "tech", questions: mixed.map((q) => ({ ...q, weight: q.type === "mcq" ? 5 : 15, seconds: q.type === "mcq" ? 60 : 180, minScore: defMin, milestone: false })) };
-            setBlocks((cur) => [...cur.filter((b) => b.x || b.round !== roundKey), nb]);
-          }} />
+          <SurveyWriter key={roundKey} id={id} round={roundKey} level={level} roundName={rname[roundKey]} have={blocks.some((b) => !b.x && b.round === roundKey && b.questions.length > 0)} settingsHref={`/hr/positions/${id}/process`} onWrite={(fresh) => setBlocks((cur) => [...cur.filter((b) => b.x || b.round !== roundKey), ...fresh.map((b): EBlock => ({ ...b, round: roundKey, questions: b.questions.map((q) => ({ ...q, weight: q.type === "mcq" ? 5 : 15, seconds: q.type === "mcq" ? 60 : 180, minScore: defMin, milestone: false })) }))])} />
         </div>
       )}
       <section hidden={isExtra || modes[roundKey] === "form"} className={`overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-sm ${hasBlocks ? "order-2" : ""}`}>

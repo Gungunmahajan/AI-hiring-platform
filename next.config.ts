@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  distDir: process.env.NEXT_DIST_DIR || ".next", // a test build can use its own folder (NEXT_DIST_DIR=.next-build) without touching the running dev server
   devIndicators: false, // hides the round "N" Next.js badge at the bottom-left in dev
   cacheComponents: true,
   partialPrefetching: true,

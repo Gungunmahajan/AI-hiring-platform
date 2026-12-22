@@ -70,3 +70,4 @@ flow-screenshot.png
 # office and pdf working files (HR sample data)
 *.xlsx
 *.pdf
+/.next-build/
